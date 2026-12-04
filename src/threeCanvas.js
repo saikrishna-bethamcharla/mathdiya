@@ -33,12 +33,13 @@ export class ThreeMathUniverse {
     this.isOverInteractiveDom = false;
 
     this.initLights();
-    this.initMathematicalConstellation();
-    // Hidden per user request: floating background Diya spark particles
+    // Hidden per user request: floating 3D math symbols and background spark particles
+    // this.initMathematicalConstellation();
     // this.initDiyaSparks();
+    this.renderer.domElement.style.display = 'none';
     this.initEvents();
     this.animate = this.animate.bind(this);
-    this.animate();
+    // this.animate();
   }
 
   initLights() {
