@@ -34,7 +34,8 @@ export class ThreeMathUniverse {
 
     this.initLights();
     this.initMathematicalConstellation();
-    this.initDiyaSparks();
+    // Hidden per user request: floating background Diya spark particles
+    // this.initDiyaSparks();
     this.initEvents();
     this.animate = this.animate.bind(this);
     this.animate();
