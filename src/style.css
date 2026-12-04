@@ -73,6 +73,7 @@
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100dvh;
   width: 100%;
   overflow: hidden;
   z-index: 1;
@@ -110,6 +111,33 @@
   transition: opacity 0.5s ease;
   mask-image: radial-gradient(ellipse 95% 90% at 50% 50%, black 82%, transparent 100%);
   -webkit-mask-image: radial-gradient(ellipse 95% 90% at 50% 50%, black 82%, transparent 100%);
+}
+
+/* Mobile & Portrait Optimization: fit full 16:9 MathDiya logo inside screen width without cropping */
+@media (max-width: 767px), (max-aspect-ratio: 1/1) {
+  #hero-sticky-stage {
+    background: radial-gradient(circle at 50% 50%, #FFF7E8 0%, #FDF3E3 60%, #F7E8CF 100%);
+  }
+
+  #bg-video-element,
+  #diya-bg-video {
+    width: 100%;
+    height: auto;
+    min-height: 210px;
+    max-height: 75vh;
+    object-fit: contain;
+    object-position: center center;
+    mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
+  }
+
+  #bg-video-element {
+    top: 49%;
+  }
+
+  #diya-bg-video {
+    top: 54%;
+  }
 }
 
 #three-canvas-container {
