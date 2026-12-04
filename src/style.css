@@ -133,10 +133,12 @@
 
   #bg-video-element {
     top: 41%;
+    transform: translate(-46.5%, -50%) scale(1.5);
   }
 
   #diya-bg-video {
     top: 54%;
+    transform: translate(-50%, -50%) scale(1.5);
   }
 }
 
