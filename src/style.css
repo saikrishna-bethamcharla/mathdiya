@@ -121,7 +121,7 @@
 
   #bg-video-element,
   #diya-bg-video {
-    width: 142%;
+    width: 130%;
     max-width: none;
     height: auto;
     min-height: 0;
@@ -134,7 +134,7 @@
 
   #bg-video-element {
     top: 41%;
-    left: 53.5%;
+    left: 54.5%;
     transform: translate(-50%, -50%);
   }
 
