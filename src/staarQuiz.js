@@ -49,18 +49,18 @@ export class StaarQuizSimulator {
   render() {
     const q = this.questions[this.currentIndex];
     this.container.innerHTML = `
-      <div class="quiz-card glass-subcard p-5 sm:p-6 rounded-2xl shadow-sm space-y-4">
+      <div class="quiz-card p-5 sm:p-6 bg-white/90 rounded-2xl border border-stone-200 shadow-sm space-y-4">
         <div class="flex items-center justify-between">
-          <span class="px-2.5 py-1 bg-amber-100/80 rounded-full text-xs font-bold text-diyaOrange uppercase tracking-wider">${q.grade}</span>
-          <span class="text-xs font-semibold text-ink/70">Question ${this.currentIndex + 1} of ${this.questions.length}</span>
+          <span class="px-2.5 py-1 bg-amber-100 rounded-full text-xs font-bold text-diyaOrange uppercase tracking-wider">${q.grade}</span>
+          <span class="text-xs font-semibold text-ink/75">Question ${this.currentIndex + 1} of ${this.questions.length}</span>
         </div>
         
         <h4 class="font-heading text-base sm:text-lg font-bold text-ink leading-snug">${q.prompt}</h4>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="quiz-options">
           ${q.options.map((opt, idx) => `
-            <button type="button" class="quiz-option-btn text-left p-3 rounded-xl bg-white/38 hover:bg-white/58 border-2 border-white/60 hover:border-diyaOrange font-medium text-xs sm:text-sm transition-all" data-correct="${opt.isCorrect}">
-              <span class="inline-block w-5 h-5 rounded-md bg-white/50 text-center font-bold text-xs leading-5 mr-2 text-ink">${String.fromCharCode(65 + idx)}</span>
+            <button type="button" class="quiz-option-btn text-left p-3 rounded-xl border-2 border-stone-200 hover:border-diyaOrange font-medium text-xs sm:text-sm transition-all" data-correct="${opt.isCorrect}">
+              <span class="inline-block w-5 h-5 rounded-md bg-stone-100 text-center font-bold text-xs leading-5 mr-2 text-ink">${String.fromCharCode(65 + idx)}</span>
               ${opt.text}
             </button>
           `).join('')}
@@ -68,7 +68,7 @@ export class StaarQuizSimulator {
 
         <div id="quiz-feedback" class="hidden p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed"></div>
 
-        <div class="flex items-center justify-between pt-2 border-t border-white/40">
+        <div class="flex items-center justify-between pt-2 border-t border-stone-100">
           <span class="text-xs text-ink/75 font-medium">Score: ${this.score}/${this.questions.length}</span>
           <button type="button" id="quiz-next-btn" class="hidden px-4 py-2 rounded-xl bg-diyaGreen text-white text-xs font-bold uppercase tracking-wider hover:bg-diyaGreen/90 transition-all">
             ${this.currentIndex < this.questions.length - 1 ? 'Next Question →' : 'See Summary →'}
@@ -126,16 +126,16 @@ export class StaarQuizSimulator {
 
   renderResults() {
     this.container.innerHTML = `
-      <div class="quiz-card glass-subcard p-6 rounded-2xl shadow-xl border-diyaGreen/25 text-center">
-        <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-white/50 flex items-center justify-center">
+      <div class="quiz-card p-6 bg-white/95 rounded-2xl shadow-xl border border-diyaGreen/20 text-center">
+        <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-cream flex items-center justify-center">
           ${this.score === 3 
             ? '<svg class="w-7 h-7 text-diyaGreen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>'
             : '<svg class="w-7 h-7 text-diyaOrange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>'}
         </div>
         <h4 class="font-heading text-xl font-bold text-ink mb-1">Practice Questions Complete</h4>
-        <p class="text-sm text-ink/80 mb-4">Your child answered <strong>${this.score} of 3</strong> correctly.</p>
+        <p class="text-sm text-ink/75 mb-4">Your child answered <strong>${this.score} of 3</strong> correctly.</p>
         
-        <div class="glass-subcard p-4 rounded-xl text-left text-xs leading-relaxed text-ink/85 mb-5 border-diyaOrange/25">
+        <div class="bg-cream/60 p-4 rounded-xl text-left text-xs leading-relaxed text-ink/80 mb-5 border border-diyaOrange/20">
           <strong class="text-diyaOrange block mb-1 font-bold">Teacher Note:</strong>
           ${this.score === 3 
             ? "Strong arithmetic and word-problem skills. In our small cohorts of up to 6 students, we build on this with multi-step reasoning and state exam question strategies (STAAR, CAASPP, FAST, NY & GA)."
