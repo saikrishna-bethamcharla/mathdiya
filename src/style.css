@@ -196,23 +196,47 @@ button, a, [role="button"] {
   pointer-events: auto;
 }
 
-/* Glassmorphism Card Style (Crisp elevated glossy frosted white — text stays clear & readable) */
+/* Apple-Style Frosted Glass (Single-pass high-clarity blur + specular rim) */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.74) 0%,
+    rgba(255, 255, 255, 0.56) 100%
+  );
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 20px 40px -15px rgba(31, 42, 46, 0.08),
-    0 0 1px 1px rgba(10, 145, 85, 0.09);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.35),
+    0 20px 44px -16px rgba(31, 42, 46, 0.14),
+    0 2px 8px -2px rgba(31, 42, 46, 0.05);
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
+/* Nested subcards avoid double backdrop-filter blur to keep scroll animation silky smooth */
 .glass-subcard {
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(229, 231, 235, 0.85);
-  box-shadow: 0 2px 10px -4px rgba(31, 42, 46, 0.06);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.58) 0%,
+    rgba(255, 255, 255, 0.38) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 4px 12px -4px rgba(31, 42, 46, 0.06);
+}
+
+@media (max-width: 767px) {
+  .glass-panel {
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.76) 0%,
+      rgba(255, 255, 255, 0.6) 100%
+    );
+    backdrop-filter: blur(14px) saturate(145%);
+    -webkit-backdrop-filter: blur(14px) saturate(145%);
+  }
 }
 
 /* Grade Tab Pill */

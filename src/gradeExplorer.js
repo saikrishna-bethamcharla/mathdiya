@@ -184,7 +184,7 @@ export class GradeExplorer {
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[360px] overflow-y-auto pr-1">
               ${(data.chapters || []).map(ch => `
-                <div class="p-2.5 rounded-xl bg-white border border-stone-200 hover:border-diyaOrange/60 transition-all text-left">
+                <div class="glass-subcard p-2.5 rounded-xl hover:border-diyaOrange/60 transition-all text-left">
                   <div class="flex items-center gap-2 mb-1">
                     <span class="px-2 py-0.5 rounded bg-stone-100 text-ink font-bold text-[10px] tracking-wide">${ch.num}</span>
                     <span class="font-bold text-xs text-ink truncate">${ch.name}</span>
@@ -197,7 +197,7 @@ export class GradeExplorer {
         </div>
       ` : `
         <!-- Interactive Practice Problem View -->
-        <div class="p-5 rounded-2xl bg-white border border-stone-200 shadow-sm space-y-4">
+        <div class="glass-subcard p-5 rounded-2xl shadow-sm space-y-4">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold uppercase tracking-wider text-diyaOrange flex items-center gap-1.5">
               <span class="w-1.5 h-1.5 rounded-full bg-diyaOrange"></span>

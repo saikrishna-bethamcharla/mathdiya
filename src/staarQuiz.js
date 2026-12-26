@@ -49,7 +49,7 @@ export class StaarQuizSimulator {
   render() {
     const q = this.questions[this.currentIndex];
     this.container.innerHTML = `
-      <div class="quiz-card p-5 sm:p-6 bg-white/90 rounded-2xl border border-stone-200 shadow-sm space-y-4">
+      <div class="quiz-card glass-subcard p-5 sm:p-6 rounded-2xl shadow-sm space-y-4">
         <div class="flex items-center justify-between">
           <span class="px-2.5 py-1 bg-amber-100 rounded-full text-xs font-bold text-diyaOrange uppercase tracking-wider">${q.grade}</span>
           <span class="text-xs font-semibold text-ink/75">Question ${this.currentIndex + 1} of ${this.questions.length}</span>
@@ -126,7 +126,7 @@ export class StaarQuizSimulator {
 
   renderResults() {
     this.container.innerHTML = `
-      <div class="quiz-card p-6 bg-white/95 rounded-2xl shadow-xl border border-diyaGreen/20 text-center">
+      <div class="quiz-card glass-subcard p-6 rounded-2xl shadow-xl border-diyaGreen/25 text-center">
         <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-cream flex items-center justify-center">
           ${this.score === 3 
             ? '<svg class="w-7 h-7 text-diyaGreen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>'
