@@ -292,8 +292,9 @@ export class ThreeMathUniverse {
       this.renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    // Track mouse NDC only when over non-interactive page areas
+    // Track mouse NDC only when interactive 3D meshes exist
     window.addEventListener('mousemove', (e) => {
+      if (this.interactiveMeshes.length === 0) return;
       const target = document.elementFromPoint(e.clientX, e.clientY);
       this.isOverInteractiveDom = !!(target && target.closest('button, a, input, select, textarea, [data-open-booking], .faq-question'));
 
@@ -303,7 +304,7 @@ export class ThreeMathUniverse {
         this.mouseNdc.x = (e.clientX / window.innerWidth) * 2 - 1;
         this.mouseNdc.y = -(e.clientY / window.innerHeight) * 2 + 1;
       }
-    });
+    }, { passive: true });
 
     // Reset mouse on leave
     window.addEventListener('mouseleave', () => {
@@ -315,6 +316,7 @@ export class ThreeMathUniverse {
 
     // Direct Click interaction: playful 360 flip and mini confetti pop!
     window.addEventListener('click', (e) => {
+      if (this.interactiveMeshes.length === 0) return;
       if (e.target && e.target.closest('button, a, input, select, textarea, [data-open-booking], .faq-question')) {
         return; // Do not intercept native DOM controls
       }

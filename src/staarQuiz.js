@@ -51,7 +51,7 @@ export class StaarQuizSimulator {
     this.container.innerHTML = `
       <div class="quiz-card glass-subcard p-5 sm:p-6 rounded-2xl shadow-sm space-y-4">
         <div class="flex items-center justify-between">
-          <span class="px-2.5 py-1 bg-amber-100/75 backdrop-blur-sm rounded-full text-xs font-bold text-diyaOrange uppercase tracking-wider">${q.grade}</span>
+          <span class="px-2.5 py-1 bg-amber-100/80 rounded-full text-xs font-bold text-diyaOrange uppercase tracking-wider">${q.grade}</span>
           <span class="text-xs font-semibold text-ink/70">Question ${this.currentIndex + 1} of ${this.questions.length}</span>
         </div>
         
@@ -59,7 +59,7 @@ export class StaarQuizSimulator {
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="quiz-options">
           ${q.options.map((opt, idx) => `
-            <button type="button" class="quiz-option-btn text-left p-3 rounded-xl bg-white/30 hover:bg-white/50 backdrop-blur-md border-2 border-white/55 hover:border-diyaOrange font-medium text-xs sm:text-sm transition-all" data-correct="${opt.isCorrect}">
+            <button type="button" class="quiz-option-btn text-left p-3 rounded-xl bg-white/38 hover:bg-white/58 border-2 border-white/60 hover:border-diyaOrange font-medium text-xs sm:text-sm transition-all" data-correct="${opt.isCorrect}">
               <span class="inline-block w-5 h-5 rounded-md bg-white/50 text-center font-bold text-xs leading-5 mr-2 text-ink">${String.fromCharCode(65 + idx)}</span>
               ${opt.text}
             </button>
@@ -127,7 +127,7 @@ export class StaarQuizSimulator {
   renderResults() {
     this.container.innerHTML = `
       <div class="quiz-card glass-subcard p-6 rounded-2xl shadow-xl border-diyaGreen/25 text-center">
-        <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-white/45 backdrop-blur-md flex items-center justify-center">
+        <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-white/50 flex items-center justify-center">
           ${this.score === 3 
             ? '<svg class="w-7 h-7 text-diyaGreen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>'
             : '<svg class="w-7 h-7 text-diyaOrange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>'}

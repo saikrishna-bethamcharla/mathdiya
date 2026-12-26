@@ -19,7 +19,7 @@ export class GradeExplorer {
       <!-- Grade Selection Pills (6 Grades) -->
       <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 mb-6">
         ${grades.map(g => `
-          <button type="button" class="py-2.5 px-2 rounded-xl text-center font-heading font-bold text-xs sm:text-sm transition-all ${this.activeGrade === g ? 'bg-diyaGreen text-white shadow-md shadow-diyaGreen/20 scale-[1.02]' : 'bg-white/30 backdrop-blur-md border border-white/50 text-ink/80 hover:bg-white/50 hover:text-ink'}" data-grade-tab="${g}">
+          <button type="button" class="py-2.5 px-2 rounded-xl text-center font-heading font-bold text-xs sm:text-sm transition-all ${this.activeGrade === g ? 'bg-diyaGreen text-white shadow-md shadow-diyaGreen/20 scale-[1.02]' : 'bg-white/40 border border-white/55 text-ink/85 hover:bg-white/60 hover:text-ink'}" data-grade-tab="${g}">
             Grade ${g}
           </button>
         `).join('')}
@@ -74,14 +74,14 @@ export class GradeExplorer {
       </div>
 
       <!-- View Selector (3 Sub-tabs) -->
-      <div class="flex items-center gap-2 p-1 bg-white/25 backdrop-blur-md border border-white/45 rounded-xl mb-5 text-xs font-heading font-bold">
-        <button type="button" class="flex-1 py-2 px-2.5 rounded-lg transition-all text-center ${this.activeTab === 'units' ? 'bg-white/65 backdrop-blur-md text-ink shadow-sm' : 'text-ink/70 hover:text-ink'}" data-sub-tab="units">
+      <div class="flex items-center gap-2 p-1 bg-white/30 border border-white/50 rounded-xl mb-5 text-xs font-heading font-bold">
+        <button type="button" class="flex-1 py-2 px-2.5 rounded-lg transition-all text-center ${this.activeTab === 'units' ? 'bg-white/70 text-ink shadow-sm' : 'text-ink/75 hover:text-ink'}" data-sub-tab="units">
           Core Syllabus &amp; Units
         </button>
-        <button type="button" class="flex-1 py-2 px-2.5 rounded-lg transition-all text-center ${this.activeTab === 'chapters' ? 'bg-white/65 backdrop-blur-md text-ink shadow-sm' : 'text-ink/70 hover:text-ink'}" data-sub-tab="chapters">
+        <button type="button" class="flex-1 py-2 px-2.5 rounded-lg transition-all text-center ${this.activeTab === 'chapters' ? 'bg-white/70 text-ink shadow-sm' : 'text-ink/75 hover:text-ink'}" data-sub-tab="chapters">
           Parent Guide &amp; Chapters (${data.chapters ? data.chapters.length : 0})
         </button>
-        <button type="button" class="flex-1 py-2 px-2.5 rounded-lg transition-all text-center ${this.activeTab === 'practice' ? 'bg-white/65 backdrop-blur-md text-ink shadow-sm' : 'text-ink/70 hover:text-ink'}" data-sub-tab="practice">
+        <button type="button" class="flex-1 py-2 px-2.5 rounded-lg transition-all text-center ${this.activeTab === 'practice' ? 'bg-white/70 text-ink shadow-sm' : 'text-ink/75 hover:text-ink'}" data-sub-tab="practice">
           Practice Problem
         </button>
       </div>
@@ -212,7 +212,7 @@ export class GradeExplorer {
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="sample-q-options">
             ${data.sampleQuestion.options.map((opt, idx) => `
-              <button type="button" class="sample-opt-btn p-3 text-left rounded-xl bg-white/30 hover:bg-white/50 backdrop-blur-md border-2 border-white/55 hover:border-diyaOrange text-xs sm:text-sm font-medium transition-all" data-idx="${idx}">
+              <button type="button" class="sample-opt-btn p-3 text-left rounded-xl bg-white/38 hover:bg-white/58 border-2 border-white/60 hover:border-diyaOrange text-xs sm:text-sm font-medium transition-all" data-idx="${idx}">
                 <span class="inline-block w-5 h-5 rounded-md bg-white/50 text-center font-bold text-xs leading-5 mr-1.5 text-ink">${String.fromCharCode(65 + idx)}</span>
                 ${opt}
               </button>

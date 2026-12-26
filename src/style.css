@@ -107,14 +107,16 @@ button, a, [role="button"] {
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate3d(-50%, -50%, 0);
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center center;
   opacity: 1;
   pointer-events: none;
-  transition: opacity 0.4s ease;
+  will-change: opacity, transform;
+  contain: layout style paint;
+  transition: opacity 0.25s linear;
   mask-image: radial-gradient(ellipse 95% 90% at 50% 50%, black 82%, transparent 100%);
   -webkit-mask-image: radial-gradient(ellipse 95% 90% at 50% 50%, black 82%, transparent 100%);
 }
@@ -123,14 +125,16 @@ button, a, [role="button"] {
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate3d(-50%, -50%, 0);
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center bottom;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.5s ease;
+  will-change: opacity, transform;
+  contain: layout style paint;
+  transition: opacity 0.25s linear;
   mask-image: radial-gradient(ellipse 95% 90% at 50% 50%, black 82%, transparent 100%);
   -webkit-mask-image: radial-gradient(ellipse 95% 90% at 50% 50%, black 82%, transparent 100%);
 }
@@ -192,37 +196,42 @@ button, a, [role="button"] {
   pointer-events: auto;
 }
 
-/* Glassmorphism Card Style (Transparent frosted glass revealing 3D background animation) */
+/* Glassmorphism Card Style (GPU-friendly transparent frosted glass revealing 3D background animation) */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.28);
-  backdrop-filter: blur(14px) saturate(135%);
-  -webkit-backdrop-filter: blur(14px) saturate(135%);
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.24) 100%);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.58);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    0 14px 36px -12px rgba(31, 42, 46, 0.14),
-    0 0 1px 1px rgba(10, 145, 85, 0.08);
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 12px 28px -12px rgba(31, 42, 46, 0.14);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .glass-panel:hover {
-  background: rgba(255, 255, 255, 0.35);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.30) 100%);
 }
 
+/* Nested subcards intentionally avoid stacked backdrop-filter blurs to keep 60fps scrolling */
 .glass-subcard {
-  background: rgba(255, 255, 255, 0.24);
-  backdrop-filter: blur(10px) saturate(125%);
-  -webkit-backdrop-filter: blur(10px) saturate(125%);
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.18) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* On mobile viewports, keep glass crisp and lightweight so scroll-video stays silky smooth */
+@media (max-width: 767px) {
+  .glass-panel {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.3) 100%);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
 }
 
 /* Grade Tab Pill */
 .grade-pill-tab {
-  background: rgba(255, 255, 255, 0.3);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.58);
   color: var(--ink);
   cursor: pointer;
   min-height: 40px;
@@ -230,7 +239,7 @@ button, a, [role="button"] {
 }
 
 .grade-pill-tab:hover {
-  background: rgba(255, 249, 237, 0.45);
+  background: rgba(255, 249, 237, 0.56);
   border-color: var(--diya-orange);
   transform: translateY(-2px);
 }
@@ -247,25 +256,23 @@ button, a, [role="button"] {
   padding: 10px 14px;
   min-height: 42px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.32);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.42);
+  border: 1.5px solid rgba(255, 255, 255, 0.62);
   font-size: 12px;
   font-weight: 600;
   color: var(--ink);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   text-align: center;
 }
 
 .slot-pill:hover {
   border-color: var(--diya-orange);
-  background: rgba(255, 253, 249, 0.52);
+  background: rgba(255, 253, 249, 0.62);
 }
 
 .slot-pill.selected {
-  background: rgba(255, 242, 227, 0.65);
+  background: rgba(255, 242, 227, 0.72);
   border-color: var(--diya-orange);
   color: #9A4D06;
   box-shadow: 0 4px 12px rgba(240, 138, 36, 0.22);
@@ -278,17 +285,15 @@ button, a, [role="button"] {
   border-radius: 10px;
   font-size: 11px;
   font-weight: 700;
-  background: rgba(255, 255, 255, 0.32);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(255, 255, 255, 0.42);
   color: var(--ink);
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.58);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .tz-pill:hover {
-  background: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.62);
   color: var(--ink);
 }
 
