@@ -95,7 +95,7 @@ export class GradeExplorer {
               <h4 class="font-heading font-bold text-xs uppercase tracking-wider text-diyaGreen">
                 ${data.textbookLabel || (this.activeGrade <= 5 ? 'R.S. Aggarwal Foundation Units' : 'R.D. Sharma Foundation Units')}
               </h4>
-              <span class="text-[11px] font-semibold text-ink/60 bg-emerald-100/60 px-2 py-0.5 rounded-md">
+              <span class="text-[11px] font-semibold text-ink/75 bg-emerald-100/70 px-2 py-0.5 rounded-md">
                 ${data.textbook} Textbook Pedagogy
               </span>
             </div>
@@ -203,7 +203,7 @@ export class GradeExplorer {
               <span class="w-1.5 h-1.5 rounded-full bg-diyaOrange"></span>
               <span>Grade ${this.activeGrade} Practice Question</span>
             </span>
-            <span class="text-xs font-semibold text-ink/60">Multi-Step Reasoning</span>
+            <span class="text-xs font-semibold text-ink/75">Multi-Step Reasoning</span>
           </div>
 
           <p class="font-semibold text-sm sm:text-base text-ink leading-relaxed">

@@ -1,4 +1,3 @@
-import { ThreeMathUniverse } from './threeCanvas.js';
 import { MascotScrollEngine } from './scrollEngine.js';
 import { GradeExplorer } from './gradeExplorer.js';
 import { StaarQuizSimulator } from './staarQuiz.js';
@@ -20,16 +19,8 @@ document.addEventListener('DOMContentLoaded', () => {
   window.scrollTo(0, 0);
   requestAnimationFrame(() => window.scrollTo(0, 0));
 
-  // 1. Initialize 3D Universe
-  let threeUniverse = null;
-  try {
-    threeUniverse = new ThreeMathUniverse('three-canvas-container');
-  } catch (err) {
-    console.warn('Three.js canvas init note:', err);
-  }
-
-  // 2. Initialize Mascot Scroll Sync Engine
-  const scrollEngine = new MascotScrollEngine('bg-video-element', threeUniverse);
+  // 1. Initialize Mascot Scroll Sync Engine (Three.js bundle omitted while 3D symbols are hidden)
+  const scrollEngine = new MascotScrollEngine('bg-video-element', null);
 
   // 3. Initialize Interactive Grade Explorer
   const gradeExplorer = new GradeExplorer('grade-explorer-container');

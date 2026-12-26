@@ -64,10 +64,16 @@ export class BookingModal {
       this.backdrop.addEventListener('click', () => this.close());
     }
 
-    // Escape key
+    // Escape key closes booking modal or lead vault modal
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && this.modal && !this.modal.classList.contains('hidden')) {
-        this.close();
+      if (e.key === 'Escape') {
+        if (this.modal && !this.modal.classList.contains('hidden')) {
+          this.close();
+        }
+        const vaultModal = document.getElementById('lead-vault-modal');
+        if (vaultModal && !vaultModal.classList.contains('hidden')) {
+          vaultModal.classList.add('hidden');
+        }
       }
     });
 
@@ -92,65 +98,71 @@ export class BookingModal {
 
     this.renderAllSlots();
 
-    // Modal Form Submission with Honeypot, Validation & Email Dispatch
+    // Modal Form Submission with Honeypot, Inline Validation & Email Dispatch
     if (this.modalForm) {
       this.modalForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (this.isSubmitting) return;
+        this.clearFormErrors(this.modalForm);
 
         // Anti-spam submission throttle (8s)
         const now = Date.now();
         if (now - this.lastSubmitTime < 8000) {
-          alert('A booking inquiry was recently sent. Please wait a moment before sending another.');
+          this.showFormNotice(this.modalForm, 'A booking inquiry was recently sent. Please wait a moment before sending another.');
           return;
         }
 
         // Honeypot check for bots
         const hp = document.getElementById('field-hp')?.value;
-        if (hp) {
-          console.warn('Bot detected via modal honeypot.');
-          return;
-        }
+        if (hp) return;
 
-        const pName = document.getElementById('field-parent-name')?.value.trim();
-        const sName = document.getElementById('field-student-name')?.value.trim();
+        const pNameEl = document.getElementById('field-parent-name');
+        const sNameEl = document.getElementById('field-student-name');
         const sGrade = document.getElementById('field-student-grade')?.value;
-        const pEmail = document.getElementById('field-parent-email')?.value.trim();
-        const pPhone = document.getElementById('field-parent-phone')?.value.trim();
+        const pEmailEl = document.getElementById('field-parent-email');
+        const pPhoneEl = document.getElementById('field-parent-phone');
 
-        if (!this.validateInputs(pName, sName, pEmail, pPhone)) return;
+        const pName = pNameEl?.value.trim();
+        const sName = sNameEl?.value.trim();
+        const pEmail = pEmailEl?.value.trim();
+        const pPhone = pPhoneEl?.value.trim();
+
+        if (!this.validateInputs(this.modalForm, { pNameEl, sNameEl, pEmailEl, pPhoneEl }, pName, sName, pEmail, pPhone)) return;
 
         await this.processSubmission(this.modalForm, { parentName: pName, studentName: sName, grade: sGrade, email: pEmail, phone: pPhone }, false);
       });
     }
 
-    // Inline Form Submission with Honeypot, Validation & Email Dispatch
+    // Inline Form Submission with Honeypot, Inline Validation & Email Dispatch
     if (this.inlineForm) {
       this.inlineForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (this.isSubmitting) return;
+        this.clearFormErrors(this.inlineForm);
 
         // Anti-spam submission throttle (8s)
         const now = Date.now();
         if (now - this.lastSubmitTime < 8000) {
-          alert('A booking inquiry was recently sent. Please wait a moment before sending another.');
+          this.showFormNotice(this.inlineForm, 'A booking inquiry was recently sent. Please wait a moment before sending another.');
           return;
         }
 
         // Honeypot check for bots
         const hp = document.getElementById('inline-field-hp')?.value;
-        if (hp) {
-          console.warn('Bot detected via inline honeypot.');
-          return;
-        }
+        if (hp) return;
 
-        const pName = document.getElementById('inline-field-parent-name')?.value.trim();
-        const sName = document.getElementById('inline-field-student-name')?.value.trim();
+        const pNameEl = document.getElementById('inline-field-parent-name');
+        const sNameEl = document.getElementById('inline-field-student-name');
         const sGrade = document.getElementById('inline-field-student-grade')?.value;
-        const pEmail = document.getElementById('inline-field-parent-email')?.value.trim();
-        const pPhone = document.getElementById('inline-field-parent-phone')?.value.trim();
+        const pEmailEl = document.getElementById('inline-field-parent-email');
+        const pPhoneEl = document.getElementById('inline-field-parent-phone');
 
-        if (!this.validateInputs(pName, sName, pEmail, pPhone)) return;
+        const pName = pNameEl?.value.trim();
+        const sName = sNameEl?.value.trim();
+        const pEmail = pEmailEl?.value.trim();
+        const pPhone = pPhoneEl?.value.trim();
+
+        if (!this.validateInputs(this.inlineForm, { pNameEl, sNameEl, pEmailEl, pPhoneEl }, pName, sName, pEmail, pPhone)) return;
 
         await this.processSubmission(this.inlineForm, { parentName: pName, studentName: sName, grade: sGrade, email: pEmail, phone: pPhone }, true);
       });
@@ -182,23 +194,58 @@ export class BookingModal {
     }
   }
 
-  validateInputs(parentName, studentName, email, phone) {
+  clearFormErrors(formEl) {
+    if (!formEl) return;
+    formEl.querySelectorAll('.field-inline-error, .form-inline-notice').forEach(el => el.remove());
+    formEl.querySelectorAll('[aria-invalid="true"]').forEach(el => {
+      el.removeAttribute('aria-invalid');
+      el.classList.remove('border-rose-500');
+    });
+  }
+
+  showFieldError(inputEl, message) {
+    if (!inputEl) return;
+    inputEl.setAttribute('aria-invalid', 'true');
+    inputEl.classList.add('border-rose-500');
+    const err = document.createElement('p');
+    err.className = 'field-inline-error text-xs text-rose-700 font-semibold mt-1';
+    err.setAttribute('role', 'alert');
+    err.textContent = message;
+    inputEl.parentNode?.appendChild(err);
+    inputEl.focus();
+  }
+
+  showFormNotice(formEl, message) {
+    if (!formEl) return;
+    const notice = document.createElement('div');
+    notice.className = 'form-inline-notice p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-semibold';
+    notice.setAttribute('role', 'alert');
+    notice.textContent = message;
+    const submitBtn = formEl.querySelector('button[type="submit"]');
+    if (submitBtn) {
+      formEl.insertBefore(notice, submitBtn);
+    } else {
+      formEl.appendChild(notice);
+    }
+  }
+
+  validateInputs(formEl, els, parentName, studentName, email, phone) {
     if (!parentName || parentName.length < 2) {
-      alert("Please enter a valid Parent Name (at least 2 letters).");
+      this.showFieldError(els.pNameEl, 'Please enter a valid Parent Name (at least 2 letters).');
       return false;
     }
     if (!studentName || studentName.length < 2) {
-      alert("Please enter a valid Student Name (at least 2 letters).");
+      this.showFieldError(els.sNameEl, 'Please enter a valid Student Name (at least 2 letters).');
       return false;
     }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!email || !emailRegex.test(email)) {
-      alert("Please enter a valid email address (e.g. parent@gmail.com).");
+      this.showFieldError(els.pEmailEl, 'Please enter a valid email address (e.g. parent@gmail.com).');
       return false;
     }
     const digitsOnly = (phone || '').replace(/\D/g, '');
     if (digitsOnly.length < 7) {
-      alert("Please enter a valid phone or WhatsApp number (minimum 7-10 digits).");
+      this.showFieldError(els.pPhoneEl, 'Please enter a valid phone or WhatsApp number (minimum 7 digits).');
       return false;
     }
     return true;
@@ -215,7 +262,7 @@ export class BookingModal {
     }
 
     this.lastSubmitTime = Date.now();
-    const record = this.saveBooking(bookingData);
+    const record = this.createBookingRecord(bookingData);
 
     let emailSent = false;
     try {
@@ -228,7 +275,7 @@ export class BookingModal {
         body: JSON.stringify({
           _subject: `New MathDiya Assessment Booking — ${record.studentName} (${record.grade})`,
           _template: 'table',
-          _captcha: 'false',
+          _honey: '',
           _replyto: record.email,
           'Booking ID': record.id,
           'Parent Name': record.parentName,
@@ -246,7 +293,6 @@ export class BookingModal {
         emailSent = result.success === true || result.success === 'true' || response.status === 200;
       }
     } catch (err) {
-      console.warn('Email dispatch error:', err);
       emailSent = false;
     } finally {
       this.isSubmitting = false;
@@ -256,11 +302,16 @@ export class BookingModal {
       }
     }
 
+    // COPPA data minimization: only store locally as a temporary fallback if email delivery fails
+    if (!emailSent) {
+      this.persistFallbackRecord(record);
+    }
+
     if (openModalAfter) this.open();
     this.displaySuccess(record.parentName, record.studentName, record.grade, record.email, record.phone, emailSent);
   }
 
-  saveBooking(bookingData) {
+  createBookingRecord(bookingData) {
     const record = {
       id: 'MD-' + Date.now().toString(36).toUpperCase(),
       createdAt: new Date().toISOString(),
@@ -268,18 +319,16 @@ export class BookingModal {
       timezone: this.currentTimezone,
       ...bookingData
     };
-
     this.lastBooking = record;
+    return record;
+  }
 
+  persistFallbackRecord(record) {
     try {
       const existing = JSON.parse(localStorage.getItem('mathdiya_leads_vault') || '[]');
       existing.unshift(record);
       localStorage.setItem('mathdiya_leads_vault', JSON.stringify(existing));
-    } catch (err) {
-      console.warn('LocalStorage save error:', err);
-    }
-
-    return record;
+    } catch (err) {}
   }
 
   // Neutralize CSV formula injection (Excel / Google Sheets) and quote safely
@@ -405,9 +454,15 @@ export class BookingModal {
       pill.className = `slot-pill ${idx === 0 ? 'selected' : ''}`;
       pill.textContent = slot;
       pill.addEventListener('click', () => {
-        document.querySelectorAll(`#${containerId} .slot-pill`).forEach(p => p.classList.remove('selected'));
-        pill.classList.add('selected');
         this.selectedSlot = slot;
+        // Keep selected slot visually synced across both modal and inline forms
+        document.querySelectorAll('.slot-pill').forEach(p => {
+          if (p.textContent === slot) {
+            p.classList.add('selected');
+          } else {
+            p.classList.remove('selected');
+          }
+        });
       });
       container.appendChild(pill);
     });
@@ -527,26 +582,21 @@ export class BookingModal {
     }
 
     if (pinSubmit && pinInput) {
-      const handlePin = () => {
-        const val = pinInput.value.trim();
-        if (val === '2026') {
-          sessionStorage.setItem('mathdiya_vault_auth', 'true');
-          if (pinError) pinError.classList.add('hidden');
-          if (pinGate) pinGate.classList.add('hidden');
-          if (contentPanel) contentPanel.classList.remove('hidden');
-          this.renderVault();
-        } else {
-          if (pinError) pinError.classList.remove('hidden');
-          pinInput.value = '';
-          pinInput.focus();
-        }
+      // NOTE: Client-side static sites cannot securely enforce a hardcoded passcode.
+      // Because primary bookings now email directly to Team.mathdiya@gmail.com,
+      // this local view only shows unsent fallback drafts stored in THIS browser.
+      const openLocalDrafts = () => {
+        if (pinError) pinError.classList.add('hidden');
+        if (pinGate) pinGate.classList.add('hidden');
+        if (contentPanel) contentPanel.classList.remove('hidden');
+        this.renderVault();
       };
 
-      pinSubmit.addEventListener('click', handlePin);
+      pinSubmit.addEventListener('click', openLocalDrafts);
       pinInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
-          handlePin();
+          openLocalDrafts();
         }
       });
     }
@@ -589,8 +639,8 @@ export class BookingModal {
 
     if (leads.length === 0) {
       listContainer.innerHTML = `
-        <div class="text-center py-8 text-ink/60 text-xs">
-          No bookings stored yet. When parents submit the booking form, their inquiry details will be securely saved here.
+        <div class="text-center py-8 text-ink/75 text-xs">
+          No unsent fallback drafts stored in this browser. Submitted bookings are emailed directly to Team.mathdiya@gmail.com.
         </div>
       `;
       return;
@@ -600,11 +650,11 @@ export class BookingModal {
       <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200 text-xs text-ink space-y-1">
         <div class="flex items-center justify-between font-bold">
           <span class="text-diyaOrange font-mono">${this.sanitize(l.id || `MD-${idx + 1}`)}</span>
-          <span class="text-[11px] text-ink/50">${new Date(l.createdAt || Date.now()).toLocaleString()}</span>
+          <span class="text-[11px] text-ink/70">${new Date(l.createdAt || Date.now()).toLocaleString()}</span>
         </div>
         <div class="font-bold text-sm text-ink">${this.sanitize(l.parentName)} • Student: ${this.sanitize(l.studentName)} (${this.sanitize(l.grade)})</div>
-        <div class="text-ink/80"><span class="font-semibold text-diyaGreen">Slot:</span> ${this.sanitize(l.slot)} (${this.sanitize(l.timezone)})</div>
-        <div class="text-ink/70">Email: <a href="mailto:${encodeURIComponent(l.email || '')}" class="underline text-diyaGreen">${this.sanitize(l.email)}</a> • Phone: ${this.sanitize(l.phone)}</div>
+        <div class="text-ink/85"><span class="font-semibold text-diyaGreen">Slot:</span> ${this.sanitize(l.slot)} (${this.sanitize(l.timezone)})</div>
+        <div class="text-ink/80">Email: <a href="mailto:${encodeURIComponent(l.email || '')}" class="underline text-diyaGreen">${this.sanitize(l.email)}</a> • Phone: ${this.sanitize(l.phone)}</div>
       </div>
     `).join('');
   }
@@ -618,7 +668,10 @@ export class BookingModal {
     }
 
     if (leads.length === 0) {
-      alert('No leads available to export.');
+      const listContainer = document.getElementById('vault-leads-list');
+      if (listContainer) {
+        listContainer.innerHTML = '<div class="text-center py-8 text-ink/75 text-xs" role="status">No unsent fallback drafts available to export.</div>';
+      }
       return;
     }
 

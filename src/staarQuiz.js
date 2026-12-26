@@ -69,7 +69,7 @@ export class StaarQuizSimulator {
         <div id="quiz-feedback" class="hidden p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed"></div>
 
         <div class="flex items-center justify-between pt-2 border-t border-white/40">
-          <span class="text-xs text-ink/60">Score: ${this.score}/${this.questions.length}</span>
+          <span class="text-xs text-ink/75 font-medium">Score: ${this.score}/${this.questions.length}</span>
           <button type="button" id="quiz-next-btn" class="hidden px-4 py-2 rounded-xl bg-diyaGreen text-white text-xs font-bold uppercase tracking-wider hover:bg-diyaGreen/90 transition-all">
             ${this.currentIndex < this.questions.length - 1 ? 'Next Question →' : 'See Summary →'}
           </button>
