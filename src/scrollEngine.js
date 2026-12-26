@@ -215,13 +215,13 @@ export class MascotScrollEngine {
 
   renderLoop() {
     // Smooth dampening interpolation for mascot video currentTime
-    // Uses exact currentTime (not keyframe-jumping fastSeek) with a ~1-frame threshold
+    // Uses exact currentTime with a ~30fps (0.033s) frame threshold to avoid choking the decoder
     if (this.video && this.isReady) {
       const diff = this.targetTime - this.currentTime;
-      if (Math.abs(diff) > 0.008) {
+      if (Math.abs(diff) > 0.01) {
         this.currentTime += diff * this.lerpSpeed;
         const clamped = Math.max(0, Math.min(this.duration - 0.04, this.currentTime));
-        if (!this.video.seeking && Math.abs(this.video.currentTime - clamped) > 0.024) {
+        if (!this.video.seeking && Math.abs(this.video.currentTime - clamped) > 0.033) {
           try {
             this.video.currentTime = clamped;
           } catch (e) {}
@@ -232,10 +232,10 @@ export class MascotScrollEngine {
     // Smooth dampening interpolation for Diya video currentTime
     if (this.diyaVideo && this.diyaReady && this.lastDiyaOpacity !== '0' && this.lastDiyaOpacity !== '') {
       const diff = this.diyaTargetTime - this.diyaCurrentTime;
-      if (Math.abs(diff) > 0.008) {
+      if (Math.abs(diff) > 0.01) {
         this.diyaCurrentTime += diff * this.diyaLerpSpeed;
         const clamped = Math.max(0, Math.min(this.diyaDuration - 0.03, this.diyaCurrentTime));
-        if (!this.diyaVideo.seeking && Math.abs(this.diyaVideo.currentTime - clamped) > 0.024) {
+        if (!this.diyaVideo.seeking && Math.abs(this.diyaVideo.currentTime - clamped) > 0.033) {
           try {
             this.diyaVideo.currentTime = clamped;
           } catch (e) {}
