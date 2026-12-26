@@ -29,9 +29,16 @@ export class MascotScrollEngine {
     this.initVideo();
     this.initDiyaVideo();
     this.bindScroll();
-    this.onScroll();
     this.renderLoop = this.renderLoop.bind(this);
-    requestAnimationFrame(this.renderLoop);
+    this.rafRunning = false;
+    this.onScroll();
+  }
+
+  ensureLoop() {
+    if (!this.rafRunning) {
+      this.rafRunning = true;
+      requestAnimationFrame(this.renderLoop);
+    }
   }
 
   initDiyaVideo() {
@@ -40,25 +47,21 @@ export class MascotScrollEngine {
     this.diyaVideo.playsInline = true;
 
     const onMeta = () => {
-      this.diyaDuration = this.diyaVideo.duration || 3.33;
+      if (this.diyaVideo.duration && !isNaN(this.diyaVideo.duration)) {
+        this.diyaDuration = this.diyaVideo.duration;
+      }
       this.diyaReady = true;
-      this.onScroll();
+      this.ensureLoop();
     };
 
-    this.diyaVideo.addEventListener('loadedmetadata', onMeta);
-    this.diyaVideo.addEventListener('loadeddata', onMeta);
-    this.diyaVideo.addEventListener('canplay', onMeta);
-    this.diyaVideo.addEventListener('canplaythrough', onMeta);
-    this.diyaVideo.addEventListener('seeked', () => {
-      // Seek completed
-    });
+    this.diyaVideo.addEventListener('loadedmetadata', onMeta, { once: true });
+    this.diyaVideo.addEventListener('canplay', onMeta, { once: true });
+    this.diyaVideo.addEventListener('seeked', () => this.ensureLoop());
 
     if (this.diyaVideo.readyState >= 1) {
       onMeta();
     }
-    try {
-      this.diyaVideo.load();
-    } catch (e) {}
+    // Note: Do NOT call this.diyaVideo.load() here — it aborts and restarts the initial preload request.
   }
 
   initVideo() {
@@ -68,37 +71,22 @@ export class MascotScrollEngine {
     this.video.playsInline = true;
 
     const onMeta = () => {
-      this.duration = this.video.duration || 14.92;
+      if (this.video.duration && !isNaN(this.video.duration)) {
+        this.duration = this.video.duration;
+      }
       this.isReady = true;
-      this.onScroll();
+      this.ensureLoop();
     };
 
-    this.video.addEventListener('loadedmetadata', onMeta);
-    this.video.addEventListener('loadeddata', onMeta);
-    this.video.addEventListener('canplay', onMeta);
-    this.video.addEventListener('canplaythrough', onMeta);
-    this.video.addEventListener('seeked', () => {
-      // Seek completed
-    });
+    this.video.addEventListener('loadedmetadata', onMeta, { once: true });
+    this.video.addEventListener('canplay', onMeta, { once: true });
+    this.video.addEventListener('seeked', () => this.ensureLoop());
 
     if (this.video.readyState >= 1) {
       onMeta();
     }
-    try {
-      this.video.load();
-      // Prime decoder pipeline with silent micro-play to warm up GPU hardware decoder
-      const playPromise = this.video.play();
-      if (playPromise !== undefined) {
-        playPromise.then(() => {
-          this.video.pause();
-          this.isReady = true;
-          this.onScroll();
-        }).catch(() => {
-          // Autoplay policy prevented playback, metadata still active
-          this.isReady = true;
-        });
-      }
-    } catch (e) {}
+    // Note: Do NOT call this.video.load() or race play()/pause() here —
+    // calling load() restarts the 3.6MB download and causes "video not loading / not playing".
   }
 
   bindScroll() {
@@ -197,6 +185,8 @@ export class MascotScrollEngine {
     } else {
       this.setOpacity(this.video, '1', 'lastVideoOpacity');
     }
+
+    this.ensureLoop();
   }
 
   updateStages(progress) {
@@ -214,11 +204,13 @@ export class MascotScrollEngine {
   }
 
   renderLoop() {
+    let needsMoreFrames = false;
+
     // Smooth dampening interpolation for mascot video currentTime
-    // Uses exact currentTime with a ~30fps (0.033s) frame threshold to avoid choking the decoder
     if (this.video && this.isReady) {
       const diff = this.targetTime - this.currentTime;
       if (Math.abs(diff) > 0.01) {
+        needsMoreFrames = true;
         this.currentTime += diff * this.lerpSpeed;
         const clamped = Math.max(0, Math.min(this.duration - 0.04, this.currentTime));
         if (!this.video.seeking && Math.abs(this.video.currentTime - clamped) > 0.033) {
@@ -229,10 +221,11 @@ export class MascotScrollEngine {
       }
     }
 
-    // Smooth dampening interpolation for Diya video currentTime
+    // Smooth dampening interpolation for Diya video currentTime (only when visible)
     if (this.diyaVideo && this.diyaReady && this.lastDiyaOpacity !== '0' && this.lastDiyaOpacity !== '') {
       const diff = this.diyaTargetTime - this.diyaCurrentTime;
       if (Math.abs(diff) > 0.01) {
+        needsMoreFrames = true;
         this.diyaCurrentTime += diff * this.diyaLerpSpeed;
         const clamped = Math.max(0, Math.min(this.diyaDuration - 0.03, this.diyaCurrentTime));
         if (!this.diyaVideo.seeking && Math.abs(this.diyaVideo.currentTime - clamped) > 0.033) {
@@ -243,6 +236,10 @@ export class MascotScrollEngine {
       }
     }
 
-    requestAnimationFrame(this.renderLoop);
+    if (needsMoreFrames) {
+      requestAnimationFrame(this.renderLoop);
+    } else {
+      this.rafRunning = false;
+    }
   }
 }

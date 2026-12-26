@@ -196,15 +196,15 @@ button, a, [role="button"] {
   pointer-events: auto;
 }
 
-/* Apple-Style Frosted Glass (50% transparent, GPU-fast blur so background video never drops frames) */
+/* Apple-Style Frosted Glass (50% transparent, ultra-fast blur so every device stays smooth) */
 .glass-panel {
   background: linear-gradient(
     145deg,
     rgba(255, 255, 255, 0.58) 0%,
     rgba(255, 255, 255, 0.44) 100%
   );
-  backdrop-filter: blur(8px) saturate(120%);
-  -webkit-backdrop-filter: blur(8px) saturate(120%);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   border: 1px solid rgba(255, 255, 255, 0.72);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.88),
@@ -231,11 +231,11 @@ button, a, [role="button"] {
   .glass-panel {
     background: linear-gradient(
       145deg,
-      rgba(255, 255, 255, 0.62) 0%,
-      rgba(255, 255, 255, 0.48) 100%
+      rgba(255, 255, 255, 0.68) 0%,
+      rgba(255, 255, 255, 0.54) 100%
     );
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }
 
