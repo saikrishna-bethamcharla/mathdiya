@@ -223,15 +223,79 @@ export class BookingModal {
     }
   }
 
+  // Neutralize CSV formula injection (Excel / Google Sheets) and quote safely
+  escapeCsvCell(value) {
+    let str = String(value ?? '').replace(/\r?\n/g, ' ');
+    if (/^[=+\-@\t\r]/.test(str)) {
+      str = "'" + str;
+    }
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+
+  // RFC 5545 escaping + CRLF stripping for .ics fields
+  escapeIcsText(value) {
+    return String(value ?? '')
+      .replace(/\\/g, '\\\\')
+      .replace(/\r?\n/g, ' ')
+      .replace(/;/g, '\\;')
+      .replace(/,/g, '\\,');
+  }
+
+  // Convert a selected slot string like "Saturday 10:30 AM CST" into accurate UTC Date
+  parseSlotToDate(slotText, timezoneCode) {
+    const tzOffsetsHours = {
+      'ET': -5, // EST
+      'CT': -6, // CST
+      'MT': -7, // MST
+      'PT': -8  // PST
+    };
+    const offsetHours = tzOffsetsHours[timezoneCode] ?? -6;
+
+    const now = new Date();
+    let targetDate = new Date(now.getTime() + 24 * 3600 * 1000); // Default: tomorrow
+
+    const lower = String(slotText || '').toLowerCase();
+    if (lower.includes('saturday')) {
+      const daysUntilSat = (6 - now.getDay() + 7) % 7 || 7;
+      targetDate = new Date(now.getTime() + daysUntilSat * 24 * 3600 * 1000);
+    } else if (lower.includes('sunday')) {
+      const daysUntilSun = (0 - now.getDay() + 7) % 7 || 7;
+      targetDate = new Date(now.getTime() + daysUntilSun * 24 * 3600 * 1000);
+    }
+
+    let hour = 17;
+    let minute = 0;
+    const timeMatch = String(slotText || '').match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+    if (timeMatch) {
+      hour = parseInt(timeMatch[1], 10);
+      minute = parseInt(timeMatch[2], 10);
+      const meridiem = timeMatch[3].toUpperCase();
+      if (meridiem === 'PM' && hour !== 12) hour += 12;
+      if (meridiem === 'AM' && hour === 12) hour = 0;
+    }
+
+    // Build UTC timestamp corresponding to the chosen US standard-time wall clock
+    const year = targetDate.getFullYear();
+    const month = targetDate.getMonth();
+    const day = targetDate.getDate();
+    return new Date(Date.UTC(year, month, day, hour - offsetHours, minute, 0));
+  }
+
   downloadCalendarInvite(booking) {
     const now = new Date();
     const dtStamp = now.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
 
-    const startDate = new Date(Date.now() + 24 * 3600 * 1000);
-    startDate.setHours(17, 0, 0, 0);
+    const startDate = this.parseSlotToDate(booking.slot, booking.timezone);
     const endDate = new Date(startDate.getTime() + 30 * 60 * 1000);
 
     const toIcsDate = (d) => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+
+    const safeStudent = this.escapeIcsText(booking.studentName);
+    const safeGrade = this.escapeIcsText(booking.grade);
+    const safeSlot = this.escapeIcsText(booking.slot);
+    const safeTz = this.escapeIcsText(booking.timezone);
+    const safeParent = this.escapeIcsText(booking.parentName);
+    const safeId = String(booking.id || Date.now()).replace(/[^A-Za-z0-9_-]/g, '');
 
     const icsLines = [
       'BEGIN:VCALENDAR',
@@ -240,12 +304,12 @@ export class BookingModal {
       'CALSCALE:GREGORIAN',
       'METHOD:REQUEST',
       'BEGIN:VEVENT',
-      `UID:mathdiya-${booking.id || Date.now()}@mathdiya.com`,
+      `UID:mathdiya-${safeId}@mathdiya.com`,
       `DTSTAMP:${dtStamp}`,
       `DTSTART:${toIcsDate(startDate)}`,
       `DTEND:${toIcsDate(endDate)}`,
-      `SUMMARY:MathDiya Free Diagnostic Class — ${booking.studentName} (${booking.grade})`,
-      `DESCRIPTION:Free 30-minute diagnostic math assessment with certified MathDiya teacher.\\nSlot: ${booking.slot} (${booking.timezone})\\nParent: ${booking.parentName}\\nContact: Team.mathdiya@gmail.com\\nWebsite: https://mathdiya.com`,
+      `SUMMARY:MathDiya Free Diagnostic Class - ${safeStudent} (${safeGrade})`,
+      `DESCRIPTION:Free 30-minute diagnostic math assessment with certified MathDiya teacher.\\nSlot: ${safeSlot} (${safeTz})\\nParent: ${safeParent}\\nContact: Team.mathdiya@gmail.com\\nPhone/WhatsApp: +91 80192 48889\\nWebsite: https://mathdiya.com`,
       'LOCATION:Online Live Classroom (Meeting Link sent via WhatsApp/Email)',
       'STATUS:CONFIRMED',
       'END:VEVENT',
@@ -256,7 +320,8 @@ export class BookingModal {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `MathDiya_Class_${(booking.studentName || 'Student').replace(/\s+/g, '_')}.ics`;
+    const safeFileName = (booking.studentName || 'Student').replace(/[^A-Za-z0-9_-]+/g, '_');
+    a.download = `MathDiya_Class_${safeFileName}.ics`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -324,7 +389,7 @@ export class BookingModal {
 
     const waBtn = document.getElementById('conf-whatsapp-btn');
     if (waBtn) {
-      waBtn.href = `https://api.whatsapp.com/send?text=${waText}`;
+      waBtn.href = `https://api.whatsapp.com/send?phone=918019248889&text=${waText}`;
     }
 
     if (this.modalForm) this.modalForm.classList.add('hidden');
@@ -487,15 +552,15 @@ export class BookingModal {
 
     const headers = ['ID', 'Date', 'Parent Name', 'Student Name', 'Grade', 'Email', 'Phone', 'Slot', 'Timezone'];
     const rows = leads.map(l => [
-      `"${(l.id || '').replace(/"/g, '""')}"`,
-      `"${(l.createdAt || '').replace(/"/g, '""')}"`,
-      `"${(l.parentName || '').replace(/"/g, '""')}"`,
-      `"${(l.studentName || '').replace(/"/g, '""')}"`,
-      `"${(l.grade || '').replace(/"/g, '""')}"`,
-      `"${(l.email || '').replace(/"/g, '""')}"`,
-      `"${(l.phone || '').replace(/"/g, '""')}"`,
-      `"${(l.slot || '').replace(/"/g, '""')}"`,
-      `"${(l.timezone || '').replace(/"/g, '""')}"`
+      this.escapeCsvCell(l.id),
+      this.escapeCsvCell(l.createdAt),
+      this.escapeCsvCell(l.parentName),
+      this.escapeCsvCell(l.studentName),
+      this.escapeCsvCell(l.grade),
+      this.escapeCsvCell(l.email),
+      this.escapeCsvCell(l.phone),
+      this.escapeCsvCell(l.slot),
+      this.escapeCsvCell(l.timezone)
     ]);
 
     const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\r\n');
