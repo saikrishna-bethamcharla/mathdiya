@@ -122,6 +122,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // Open legal modal directly from URL hashes such as #security (referenced by security.txt)
+  const legalHashes = new Set(['privacy', 'terms', 'security', 'cookies']);
+  const syncLegalFromHash = () => {
+    const hash = window.location.hash.replace(/^#/, '').toLowerCase();
+    if (legalHashes.has(hash)) {
+      openLegalModal(hash);
+    }
+  };
+  syncLegalFromHash();
+  window.addEventListener('hashchange', syncLegalFromHash);
+
   // 8. FAQ Accordion Logic
   const faqItems = document.querySelectorAll('.faq-item');
   faqItems.forEach(item => {

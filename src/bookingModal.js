@@ -23,6 +23,10 @@ export class BookingModal {
 
     this.lastBooking = null;
     this.lastSubmitTime = 0;
+    this.isSubmitting = false;
+    // Sends booking emails directly to Team.mathdiya@gmail.com (works on GitHub Pages, Hostinger & GoDaddy).
+    // Note: FormSubmit sends one activation confirmation email on the very first live submission.
+    this.emailEndpoint = 'https://formsubmit.co/ajax/Team.mathdiya@gmail.com';
 
     this.init();
     this.initVault();
@@ -88,11 +92,12 @@ export class BookingModal {
 
     this.renderAllSlots();
 
-    // Modal Form Submission with Honeypot & Input Validation
+    // Modal Form Submission with Honeypot, Validation & Email Dispatch
     if (this.modalForm) {
-      this.modalForm.addEventListener('submit', (e) => {
+      this.modalForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        
+        if (this.isSubmitting) return;
+
         // Anti-spam submission throttle (8s)
         const now = Date.now();
         if (now - this.lastSubmitTime < 8000) {
@@ -115,16 +120,15 @@ export class BookingModal {
 
         if (!this.validateInputs(pName, sName, pEmail, pPhone)) return;
 
-        this.lastSubmitTime = now;
-        this.saveBooking({ parentName: pName, studentName: sName, grade: sGrade, email: pEmail, phone: pPhone });
-        this.displaySuccess(pName, sName, sGrade, pEmail, pPhone);
+        await this.processSubmission(this.modalForm, { parentName: pName, studentName: sName, grade: sGrade, email: pEmail, phone: pPhone }, false);
       });
     }
 
-    // Inline Form Submission with Honeypot & Input Validation
+    // Inline Form Submission with Honeypot, Validation & Email Dispatch
     if (this.inlineForm) {
-      this.inlineForm.addEventListener('submit', (e) => {
+      this.inlineForm.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (this.isSubmitting) return;
 
         // Anti-spam submission throttle (8s)
         const now = Date.now();
@@ -148,10 +152,7 @@ export class BookingModal {
 
         if (!this.validateInputs(pName, sName, pEmail, pPhone)) return;
 
-        this.lastSubmitTime = now;
-        this.saveBooking({ parentName: pName, studentName: sName, grade: sGrade, email: pEmail, phone: pPhone });
-        this.open();
-        this.displaySuccess(pName, sName, sGrade, pEmail, pPhone);
+        await this.processSubmission(this.inlineForm, { parentName: pName, studentName: sName, grade: sGrade, email: pEmail, phone: pPhone }, true);
       });
     }
 
@@ -203,6 +204,62 @@ export class BookingModal {
     return true;
   }
 
+  async processSubmission(formEl, bookingData, openModalAfter) {
+    const submitBtn = formEl.querySelector('button[type="submit"]');
+    const originalHtml = submitBtn ? submitBtn.innerHTML : '';
+
+    this.isSubmitting = true;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span>Sending Request...</span>';
+    }
+
+    this.lastSubmitTime = Date.now();
+    const record = this.saveBooking(bookingData);
+
+    let emailSent = false;
+    try {
+      const response = await fetch(this.emailEndpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          _subject: `New MathDiya Assessment Booking — ${record.studentName} (${record.grade})`,
+          _template: 'table',
+          _captcha: 'false',
+          _replyto: record.email,
+          'Booking ID': record.id,
+          'Parent Name': record.parentName,
+          'Student Name': record.studentName,
+          'Grade': record.grade,
+          'Parent Email': record.email,
+          'Phone / WhatsApp': record.phone,
+          'Preferred Slot': `${record.slot} (${record.timezone})`,
+          'Submitted At': record.createdAt
+        })
+      });
+
+      if (response.ok) {
+        const result = await response.json().catch(() => ({}));
+        emailSent = result.success === true || result.success === 'true' || response.status === 200;
+      }
+    } catch (err) {
+      console.warn('Email dispatch error:', err);
+      emailSent = false;
+    } finally {
+      this.isSubmitting = false;
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalHtml;
+      }
+    }
+
+    if (openModalAfter) this.open();
+    this.displaySuccess(record.parentName, record.studentName, record.grade, record.email, record.phone, emailSent);
+  }
+
   saveBooking(bookingData) {
     const record = {
       id: 'MD-' + Date.now().toString(36).toUpperCase(),
@@ -221,6 +278,8 @@ export class BookingModal {
     } catch (err) {
       console.warn('LocalStorage save error:', err);
     }
+
+    return record;
   }
 
   // Neutralize CSV formula injection (Excel / Google Sheets) and quote safely
@@ -370,7 +429,20 @@ export class BookingModal {
     document.body.style.overflow = '';
   }
 
-  displaySuccess(parentName, studentName, grade, email, phone) {
+  displaySuccess(parentName, studentName, grade, email, phone, emailSent = false) {
+    const headingEl = document.getElementById('conf-heading');
+    const messageEl = document.getElementById('conf-message');
+
+    if (headingEl && messageEl) {
+      if (emailSent) {
+        headingEl.textContent = 'Assessment Request Sent!';
+        messageEl.textContent = 'Thank you! Your request has been emailed to our team at Team.mathdiya@gmail.com. You can also confirm instantly on WhatsApp or add the session to your calendar below.';
+      } else {
+        headingEl.textContent = 'Almost Done — Confirm via WhatsApp';
+        messageEl.textContent = 'We saved your details locally, but automatic email delivery could not be completed right now. Please tap Send via WhatsApp below so our team receives your booking immediately.';
+      }
+    }
+
     document.getElementById('conf-parent').textContent = parentName || 'Valued Parent';
     document.getElementById('conf-student').textContent = `${studentName || 'Student'} (${grade || 'Grade 5'})`;
     document.getElementById('conf-slot').textContent = `${this.selectedSlot} (${this.currentTimezone})`;

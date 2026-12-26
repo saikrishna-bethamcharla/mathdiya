@@ -22,7 +22,7 @@
   <meta name="twitter:image" content="https://mathdiya.com/MathDiya-logo.png" />
   
   <!-- Security Headers: Content Security Policy & Browser Hardening -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self' data:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; frame-src 'self' https://wa.me https://api.whatsapp.com; base-uri 'self'; form-action 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self' data:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://formsubmit.co; frame-src 'self' https://wa.me https://api.whatsapp.com; base-uri 'self'; form-action 'self';" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=()" />
@@ -968,6 +968,22 @@
     </div>
   </aside>
 
+  <!-- Floating WhatsApp Quick Chat Button (Always Accessible) -->
+  <a
+    href="https://api.whatsapp.com/send?phone=918019248889&text=Hello%20MathDiya!%20I%20would%20like%20to%20know%20more%20about%20your%20live%20online%20math%20classes%20(Grades%203%E2%80%938)."
+    target="_blank"
+    rel="noopener noreferrer"
+    id="floating-whatsapp-btn"
+    aria-label="Chat with MathDiya on WhatsApp (+91 80192 48889)"
+    title="Chat with us on WhatsApp"
+    class="fixed bottom-20 right-5 sm:right-6 z-40 flex items-center gap-2.5 p-3.5 sm:pl-3.5 sm:pr-4 sm:py-3 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white shadow-xl shadow-[#25D366]/35 hover:scale-105 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[#25D366] group"
+  >
+    <svg class="w-6 h-6 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.12c-.24.68-1.41 1.3-1.94 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.2-1.18-1.57-1.18-2.99 0-1.42.75-2.12 1.01-2.41.26-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.2-.15.31-.29.48-.15.17-.31.38-.44.51-.15.14-.3.3-.13.59.17.29.75 1.24 1.62 2.01 1.11.99 2.05 1.3 2.34 1.44.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.27.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/>
+    </svg>
+    <span class="hidden sm:inline font-heading font-bold text-xs tracking-wide whitespace-nowrap">WhatsApp Us</span>
+  </a>
+
   <!-- Scroll To Top Floating Button -->
   <button
     type="button"
@@ -1077,11 +1093,11 @@
         <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-diyaGreen flex items-center justify-center">
           <svg class="w-8 h-8 text-diyaGreen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
         </div>
-        <h3 class="font-heading text-2xl font-bold text-ink">
-          Slot Ready — Complete Confirmation
+        <h3 id="conf-heading" class="font-heading text-2xl font-bold text-ink">
+          Assessment Request Received!
         </h3>
-        <p class="text-xs sm:text-sm text-ink/75 max-w-md mx-auto">
-          Your booking details are saved in this browser. Tap <strong>Send via WhatsApp</strong> below to notify the MathDiya team and receive your live classroom link.
+        <p id="conf-message" class="text-xs sm:text-sm text-ink/75 max-w-md mx-auto">
+          We have sent your diagnostic request to our team at Team.mathdiya@gmail.com. You can also message us on WhatsApp or add the session to your calendar below.
         </p>
 
         <div class="p-4 rounded-2xl bg-cream border border-diyaOrange/20 text-xs text-left space-y-2">
