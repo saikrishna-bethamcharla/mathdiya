@@ -30,6 +30,15 @@
   <link rel="icon" type="image/png" href="./MathDiya-logo.png" />
   <link rel="stylesheet" href="./src/style.css" />
 
+  <!-- Import map so native ES module hosts (raw GitHub Pages / Live Server) resolve canvas-confetti -->
+  <script type="importmap">
+    {
+      "imports": {
+        "canvas-confetti": "https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/+esm"
+      }
+    }
+  </script>
+
   <!-- Google Fonts: Fredoka & Baloo 2 (Headings), Lexend & Nunito (Body) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
