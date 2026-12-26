@@ -50,17 +50,19 @@ document.addEventListener('DOMContentLoaded', () => {
   const mobileNav = document.getElementById('mobile-nav');
   if (mobileMenuBtn && mobileNav) {
     mobileMenuBtn.addEventListener('click', () => {
-      mobileNav.classList.toggle('hidden');
+      const isHidden = mobileNav.classList.toggle('hidden');
+      mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
     });
 
     mobileNav.querySelectorAll('a').forEach(link => {
       link.addEventListener('click', () => {
         mobileNav.classList.add('hidden');
+        mobileMenuBtn.setAttribute('aria-expanded', 'false');
       });
     });
   }
 
-  // 7. Legal & Compliance Modal (Privacy / COPPA, Terms of Enrollment, Security)
+  // 8. Legal & Compliance Modal (Privacy / COPPA, Terms of Enrollment, Security)
   const legalModal = document.getElementById('legal-modal');
   const legalClose = document.getElementById('legal-modal-close');
   const legalBackdrop = document.getElementById('legal-modal-backdrop');
@@ -133,7 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
   syncLegalFromHash();
   window.addEventListener('hashchange', syncLegalFromHash);
 
-  // 8. FAQ Accordion Logic
+  // 9. FAQ Accordion Logic (with aria-expanded accessibility state)
   const faqItems = document.querySelectorAll('.faq-item');
   faqItems.forEach(item => {
     const questionBtn = item.querySelector('.faq-question');
@@ -141,18 +143,22 @@ document.addEventListener('DOMContentLoaded', () => {
     const icon = item.querySelector('.faq-icon');
 
     if (questionBtn && answer) {
+      questionBtn.setAttribute('aria-expanded', 'false');
       questionBtn.addEventListener('click', () => {
         const isOpen = !answer.classList.contains('hidden');
 
         // Close all others
         faqItems.forEach(other => {
+          const otherBtn = other.querySelector('.faq-question');
           const otherAns = other.querySelector('.faq-answer');
           const otherIcon = other.querySelector('.faq-icon');
+          if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
           if (otherAns) otherAns.classList.add('hidden');
           if (otherIcon) otherIcon.style.transform = 'rotate(0deg)';
         });
 
         if (!isOpen) {
+          questionBtn.setAttribute('aria-expanded', 'true');
           answer.classList.remove('hidden');
           if (icon) icon.style.transform = 'rotate(180deg)';
         }
@@ -160,7 +166,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // 9. Smooth Anchor Scrolling with offset for sticky nav
+  // 10. Smooth Anchor Scrolling with offset for sticky nav
   document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function (e) {
       const targetId = this.getAttribute('href');
@@ -180,7 +186,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // 10. Scroll to Top Floating Button
+  // 11. Scroll to Top Floating Button
   const scrollToTopBtn = document.getElementById('scroll-to-top-btn');
   if (scrollToTopBtn) {
     const toggleScrollBtn = () => {

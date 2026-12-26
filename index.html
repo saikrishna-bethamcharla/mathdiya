@@ -121,8 +121,8 @@
       </div>
 
       <!-- Mobile Menu Button -->
-      <button type="button" id="mobile-menu-btn" class="lg:hidden p-2 rounded-xl text-ink hover:bg-white/60 focus:outline-none" aria-label="Toggle navigation menu">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <button type="button" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-nav" class="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-xl text-ink hover:bg-white/60 transition-colors" aria-label="Toggle navigation menu">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
         </svg>
       </button>
@@ -619,8 +619,8 @@
             </div>
 
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-ink/70 mb-1.5">6. Select US Time Zone</label>
-              <div class="flex items-center flex-wrap gap-1.5 pt-1">
+              <span class="block text-xs font-bold uppercase tracking-wider text-ink/70 mb-1.5">6. Select US Time Zone</span>
+              <div class="flex items-center flex-wrap gap-1.5 pt-1" role="group" aria-label="Select US Time Zone">
                 <button type="button" class="tz-pill active" data-tz="CT">CT (Texas)</button>
                 <button type="button" class="tz-pill" data-tz="ET">ET (East)</button>
                 <button type="button" class="tz-pill" data-tz="PT">PT (West)</button>
@@ -631,7 +631,7 @@
 
           <!-- Time slot picker -->
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-ink/70 mb-2">Preferred Assessment Slot:</label>
+            <span class="block text-xs font-bold uppercase tracking-wider text-ink/70 mb-2">Preferred Assessment Slot:</span>
             <div id="inline-slot-picker-container" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
           </div>
 
@@ -968,7 +968,7 @@
     </div>
   </aside>
 
-  <!-- Floating WhatsApp Quick Chat Button (Always Accessible) -->
+  <!-- Floating WhatsApp Quick Chat Button (Animated + WCAG AA Contrast) -->
   <a
     href="https://api.whatsapp.com/send?phone=918019248889&text=Hello%20MathDiya!%20I%20would%20like%20to%20know%20more%20about%20your%20live%20online%20math%20classes%20(Grades%203%E2%80%938)."
     target="_blank"
@@ -976,12 +976,18 @@
     id="floating-whatsapp-btn"
     aria-label="Chat with MathDiya on WhatsApp (+91 80192 48889)"
     title="Chat with us on WhatsApp"
-    class="fixed bottom-20 right-5 sm:right-6 z-40 flex items-center gap-2.5 p-3.5 sm:pl-3.5 sm:pr-4 sm:py-3 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white shadow-xl shadow-[#25D366]/35 hover:scale-105 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[#25D366] group"
+    class="wa-floating-btn fixed bottom-[76px] right-5 sm:right-6 z-40 isolate flex items-center gap-2.5 min-h-[52px] min-w-[52px] justify-center p-3.5 sm:pl-3.5 sm:pr-4 sm:py-3 rounded-full bg-[#0E8048] hover:bg-[#0A6A3B] text-white border border-emerald-300/40 shadow-xl shadow-emerald-900/25 hover:scale-105 active:scale-95 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-diyaOrange focus-visible:ring-offset-2 group"
   >
-    <svg class="w-6 h-6 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.12c-.24.68-1.41 1.3-1.94 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.2-1.18-1.57-1.18-2.99 0-1.42.75-2.12 1.01-2.41.26-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.2-.15.31-.29.48-.15.17-.31.38-.44.51-.15.14-.3.3-.13.59.17.29.75 1.24 1.62 2.01 1.11.99 2.05 1.3 2.34 1.44.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.27.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/>
-    </svg>
-    <span class="hidden sm:inline font-heading font-bold text-xs tracking-wide whitespace-nowrap">WhatsApp Us</span>
+    <span class="relative flex items-center justify-center flex-shrink-0">
+      <svg class="wa-icon w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.12c-.24.68-1.41 1.3-1.94 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.2-1.18-1.57-1.18-2.99 0-1.42.75-2.12 1.01-2.41.26-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.2-.15.31-.29.48-.15.17-.31.38-.44.51-.15.14-.3.3-.13.59.17.29.75 1.24 1.62 2.01 1.11.99 2.05 1.3 2.34 1.44.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.27.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/>
+      </svg>
+      <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#25D366] ring-2 ring-[#0E8048]" aria-hidden="true"></span>
+    </span>
+    <span class="hidden sm:flex flex-col items-start leading-tight whitespace-nowrap">
+      <span class="font-heading font-bold text-xs tracking-wide">WhatsApp Us</span>
+      <span class="text-[10px] text-emerald-100 font-medium">Typically replies fast</span>
+    </span>
   </a>
 
   <!-- Scroll To Top Floating Button -->
@@ -989,10 +995,10 @@
     type="button"
     id="scroll-to-top-btn"
     aria-label="Scroll to top"
-    class="fixed bottom-6 right-6 z-40 p-3.5 rounded-full bg-white/85 hover:bg-white text-ink border border-stone-200/90 shadow-lg backdrop-blur-md transition-all duration-300 opacity-0 pointer-events-none translate-y-3 hover:scale-110 active:scale-95 group focus:outline-none focus:ring-2 focus:ring-diyaOrange/40"
+    class="fixed bottom-4 right-5 sm:right-6 z-40 w-12 h-12 flex items-center justify-center rounded-full bg-white/90 hover:bg-white text-ink border border-stone-200/90 shadow-lg backdrop-blur-md transition-all duration-300 opacity-0 pointer-events-none translate-y-3 hover:scale-110 active:scale-95 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-diyaOrange"
     title="Back to top"
   >
-    <svg class="w-5 h-5 text-ink group-hover:text-diyaOrange transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <svg class="w-5 h-5 text-ink group-hover:text-diyaOrange transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M18 15l-6-6-6 6"/>
     </svg>
   </button>
@@ -1003,9 +1009,9 @@
     <div id="booking-modal-backdrop" class="fixed inset-0 bg-ink/70 backdrop-blur-sm transition-opacity"></div>
 
     <!-- Modal Box -->
-    <div class="relative bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-diyaOrange/30 z-10 max-h-[92vh] overflow-y-auto">
-      <button type="button" id="booking-modal-close" class="absolute top-5 right-5 text-ink/50 hover:text-ink text-2xl font-bold p-1 leading-none" aria-label="Close dialog">
-        ×
+    <div class="modal-panel-animate relative bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-diyaOrange/30 z-10 max-h-[92vh] overflow-y-auto">
+      <button type="button" id="booking-modal-close" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-stone-100 hover:bg-stone-200 text-ink/70 hover:text-ink text-xl font-bold flex items-center justify-center transition-colors" aria-label="Close dialog">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
 
       <!-- Form View -->
@@ -1024,18 +1030,18 @@
 
         <div>
           <label for="field-parent-name" class="block text-xs font-bold uppercase tracking-wider text-ink/70 mb-1">1. Parent Name *</label>
-          <input type="text" id="field-parent-name" required placeholder="e.g. Maya Patel" class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:border-diyaOrange text-sm outline-none bg-stone-50/50" />
+          <input type="text" id="field-parent-name" required placeholder="e.g. Maya Patel" class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:border-diyaOrange focus:ring-2 focus:ring-diyaOrange/20 text-sm outline-none bg-stone-50/50 transition-shadow" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label for="field-student-name" class="block text-xs font-bold uppercase tracking-wider text-ink/70 mb-1">2. Student Name *</label>
-            <input type="text" id="field-student-name" required placeholder="e.g. Rohan Patel" class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:border-diyaOrange text-sm outline-none bg-stone-50/50" />
+            <input type="text" id="field-student-name" required placeholder="e.g. Rohan Patel" class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:border-diyaOrange focus:ring-2 focus:ring-diyaOrange/20 text-sm outline-none bg-stone-50/50 transition-shadow" />
           </div>
 
           <div>
             <label for="field-student-grade" class="block text-xs font-bold uppercase tracking-wider text-ink/70 mb-1">3. Grade *</label>
-            <select id="field-student-grade" required class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:border-diyaOrange text-sm outline-none bg-stone-50/50">
+            <select id="field-student-grade" required class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:border-diyaOrange focus:ring-2 focus:ring-diyaOrange/20 text-sm outline-none bg-stone-50/50 transition-shadow">
               <option value="Grade 3">Grade 3 (Ages 8–9)</option>
               <option value="Grade 4">Grade 4 (Ages 9–10)</option>
               <option value="Grade 5" selected>Grade 5 (Ages 10–11)</option>
@@ -1049,12 +1055,12 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label for="field-parent-email" class="block text-xs font-bold uppercase tracking-wider text-ink/70 mb-1">4. Email *</label>
-            <input type="email" id="field-parent-email" required placeholder="parent@gmail.com" class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:border-diyaOrange text-sm outline-none bg-stone-50/50" />
+            <input type="email" id="field-parent-email" required placeholder="parent@gmail.com" class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:border-diyaOrange focus:ring-2 focus:ring-diyaOrange/20 text-sm outline-none bg-stone-50/50 transition-shadow" />
           </div>
 
           <div>
             <label for="field-parent-phone" class="block text-xs font-bold uppercase tracking-wider text-ink/70 mb-1">5. Phone / WhatsApp *</label>
-            <input type="tel" id="field-parent-phone" required placeholder="+1 (469) 555-0199" class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:border-diyaOrange text-sm outline-none bg-stone-50/50" />
+            <input type="tel" id="field-parent-phone" required placeholder="+1 (469) 555-0199" class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:border-diyaOrange focus:ring-2 focus:ring-diyaOrange/20 text-sm outline-none bg-stone-50/50 transition-shadow" />
           </div>
         </div>
 
@@ -1131,9 +1137,9 @@
     <div id="legal-modal-backdrop" class="fixed inset-0 bg-ink/70 backdrop-blur-sm transition-opacity"></div>
 
     <!-- Modal Box -->
-    <div class="relative bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-diyaGreen/30 z-10 max-h-[90vh] overflow-y-auto">
-      <button type="button" id="legal-modal-close" class="absolute top-5 right-5 text-ink/50 hover:text-ink text-2xl font-bold p-1 leading-none" aria-label="Close dialog">
-        ×
+    <div class="modal-panel-animate relative bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-diyaGreen/30 z-10 max-h-[90vh] overflow-y-auto">
+      <button type="button" id="legal-modal-close" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-stone-100 hover:bg-stone-200 text-ink/70 hover:text-ink flex items-center justify-center transition-colors" aria-label="Close dialog">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
 
       <!-- Modal Header -->
@@ -1287,9 +1293,9 @@
     <div id="vault-modal-backdrop" class="fixed inset-0 bg-ink/70 backdrop-blur-sm transition-opacity"></div>
 
     <!-- Modal Box -->
-    <div class="relative bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-diyaOrange/40 z-10 max-h-[90vh] flex flex-col">
-      <button type="button" id="close-vault-modal" class="absolute top-5 right-5 text-ink/50 hover:text-ink text-2xl font-bold p-1 leading-none" aria-label="Close dialog">
-        ×
+    <div class="modal-panel-animate relative bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-diyaOrange/40 z-10 max-h-[90vh] flex flex-col">
+      <button type="button" id="close-vault-modal" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-stone-100 hover:bg-stone-200 text-ink/70 hover:text-ink flex items-center justify-center transition-colors" aria-label="Close dialog">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
 
       <!-- 1. Passcode Authentication Gate (Confidentiality Protection for Student Leads) -->

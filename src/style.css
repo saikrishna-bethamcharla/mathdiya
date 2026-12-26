@@ -11,20 +11,42 @@
   --ink-light: #526368;
 }
 
-  body {
-    background-color: var(--cream);
-    color: var(--ink);
-    font-family: 'Lexend', 'Nunito', system-ui, -apple-system, sans-serif;
-    overflow-x: hidden;
-    margin: 0;
-    padding: 0;
-    scroll-behavior: smooth;
-  }
+html {
+  scroll-behavior: smooth;
+}
 
-  h1, h2, h3, h4, h5, h6, .font-heading {
-    font-family: 'Fredoka', 'Baloo 2', system-ui, sans-serif;
-    font-weight: 600;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
+}
+
+body {
+  background-color: var(--cream);
+  color: var(--ink);
+  font-family: 'Lexend', 'Nunito', system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6, .font-heading {
+  font-family: 'Fredoka', 'Baloo 2', system-ui, sans-serif;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+/* Accessible keyboard focus rings (WCAG 2.1 AA) */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--diya-orange);
+  outline-offset: 2px;
+}
+
+button, a, [role="button"] {
+  cursor: pointer;
+}
 
 /* Custom Utilities */
 .bg-cream { background-color: var(--cream); }
@@ -170,21 +192,27 @@
   pointer-events: auto;
 }
 
-/* Glassmorphism Card Style */
+/* Glassmorphism Card Style (Warm tactile depth + subtle inner highlight) */
 .glass-panel {
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.75);
-  box-shadow: 0 20px 40px -15px rgba(31, 42, 46, 0.07), 0 0 1px 1px rgba(10, 145, 85, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 20px 40px -15px rgba(31, 42, 46, 0.08),
+    0 0 1px 1px rgba(10, 145, 85, 0.09);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 /* Grade Tab Pill */
 .grade-pill-tab {
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid rgba(10, 145, 85, 0.2);
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(10, 145, 85, 0.22);
   color: var(--ink);
   cursor: pointer;
+  min-height: 40px;
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
 }
 
 .grade-pill-tab:hover {
@@ -194,15 +222,16 @@
 }
 
 .grade-pill-tab.active {
-  background: var(--diyaGreen);
+  background: var(--diya-green);
   color: #FFFFFF;
-  border-color: var(--diyaGreen);
+  border-color: var(--diya-green);
   box-shadow: 0 8px 20px -4px rgba(10, 145, 85, 0.4);
 }
 
 /* Slot Selection Pills */
 .slot-pill {
   padding: 10px 14px;
+  min-height: 42px;
   border-radius: 12px;
   background: #F8F9FA;
   border: 1.5px solid #E5E7EB;
@@ -222,26 +251,128 @@
 .slot-pill.selected {
   background: #FFF2E3;
   border-color: var(--diya-orange);
-  color: var(--diya-orange);
-  box-shadow: 0 4px 12px rgba(240, 138, 36, 0.2);
+  color: #B85D0B;
+  box-shadow: 0 4px 12px rgba(240, 138, 36, 0.22);
 }
 
 /* Timezone selector pills */
 .tz-pill {
-  padding: 6px 12px;
-  border-radius: 8px;
+  padding: 8px 12px;
+  min-height: 36px;
+  border-radius: 10px;
   font-size: 11px;
   font-weight: 700;
   background: #F1F3F5;
   color: var(--ink-light);
-  border: none;
+  border: 1px solid transparent;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.2s ease;
+}
+
+.tz-pill:hover {
+  background: #E9ECEF;
+  color: var(--ink);
 }
 
 .tz-pill.active {
   background: var(--diya-green);
   color: white;
+  box-shadow: 0 4px 10px -2px rgba(10, 145, 85, 0.35);
+}
+
+/* Animated Floating WhatsApp Button */
+@keyframes waFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes waPulseRing {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  70% {
+    transform: scale(1.28);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.28);
+    opacity: 0;
+  }
+}
+
+@keyframes waIconWiggle {
+  0%, 82%, 100% { transform: rotate(0deg); }
+  86% { transform: rotate(-10deg); }
+  90% { transform: rotate(10deg); }
+  94% { transform: rotate(-6deg); }
+  98% { transform: rotate(4deg); }
+}
+
+.wa-floating-btn {
+  animation: waFloat 3.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.wa-floating-btn::before,
+.wa-floating-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid #25D366;
+  pointer-events: none;
+  z-index: -1;
+  animation: waPulseRing 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.wa-floating-btn::after {
+  animation-delay: 1.3s;
+}
+
+.wa-floating-btn .wa-icon {
+  animation: waIconWiggle 5.2s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.wa-floating-btn:hover {
+  animation-play-state: paused;
+}
+
+.wa-floating-btn:hover::before,
+.wa-floating-btn:hover::after {
+  opacity: 0;
+  animation: none;
+}
+
+/* Smooth modal entrance */
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-panel-animate {
+  animation: modalPopIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Respect user motion preferences (WCAG 2.3.3) */
+@media (prefers-reduced-motion: reduce) {
+  .animate-diya-glow,
+  .animate-float,
+  .wa-floating-btn,
+  .wa-floating-btn::before,
+  .wa-floating-btn::after,
+  .wa-floating-btn .wa-icon,
+  .animate-pulse,
+  .modal-panel-animate {
+    animation: none !important;
+  }
 }
 
 /* Custom Scrollbar */
