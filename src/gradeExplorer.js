@@ -89,18 +89,17 @@ export class GradeExplorer {
       <!-- Tab Content Area -->
       ${this.activeTab === 'units' ? `
         <div class="space-y-4">
-          <!-- Text Book Foundation Units (R.S. Aggarwal for 3-5, R.D. Sharma for 6-8) -->
           <div class="space-y-2.5">
             <div class="flex items-center justify-between">
               <h4 class="font-heading font-bold text-xs uppercase tracking-wider text-diyaGreen">
-                ${data.textbookLabel || (this.activeGrade <= 5 ? 'R.S. Aggarwal Foundation Units' : 'R.D. Sharma Foundation Units')}
+                ${data.textbookLabel || (this.activeGrade <= 5 ? 'Foundation Units (Grades 3–5)' : 'Advanced Units (Grades 6–8)')}
               </h4>
               <span class="text-[11px] font-semibold text-ink/75 bg-emerald-100/70 px-2 py-0.5 rounded-md">
-                ${data.textbook} Textbook Pedagogy
+                MathDiya Study Material
               </span>
             </div>
             <div class="grid grid-cols-1 gap-2.5">
-              ${data.rsAggarwalUnits.slice(0, 4).map((u, i) => `
+              ${data.foundationUnits.slice(0, 4).map((u, i) => `
                 <div class="p-3.5 rounded-xl bg-emerald-50/50 border border-emerald-100 flex items-start gap-3">
                   <span class="w-6 h-6 rounded-lg bg-diyaGreen/15 text-diyaGreen flex items-center justify-center font-bold text-xs flex-shrink-0 mt-0.5">
                     0${i + 1}
